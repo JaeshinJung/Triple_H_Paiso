@@ -12,7 +12,7 @@ npm run dev
 
 백엔드 없이 목업 데이터로 돌아감. 백엔드 붙일 때는 `.env.example`을 `.env`로 복사하고 `VITE_USE_MOCK=false`, `VITE_API_BASE_URL` 설정.
 
-목업 상태는 localStorage(`fc-mock`)에 저장됨. 초기화하려면 지우고 새로고침.
+목업 상태는 localStorage(`fc-mock2`)에 저장됨. 주소 뒤에 `?reset` 붙이면 초기화.
 
 ## 구조
 

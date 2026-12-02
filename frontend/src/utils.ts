@@ -21,3 +21,10 @@ export function fmtDate(date) {
 }
 
 export const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random())
+
+// 상환기한은 낙찰일 + 15일
+export const dueDate = (wonAt) => addDays(wonAt, 15)
+
+export const short = (s, head = 8, tail = 6) => (s.length > head + tail ? `${s.slice(0, head)}...${s.slice(-tail)}` : s)
+
+export const explorerUrl = (txId) => `https://explorer.solana.com/tx/${txId}?cluster=devnet`

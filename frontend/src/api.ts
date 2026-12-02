@@ -27,4 +27,6 @@ export const placeBid = (id, key) =>
 
 export const getTrades = () => (useMock ? mock.trades() : get('/trades'))
 export const getTrade = (id) => (useMock ? mock.trade(id) : get(`/trades/${id}`))
+// 증빙 API는 백엔드가 토큰 들고 호출. 프론트는 백엔드 결과만 받음
+export const getProofs = (id) => (useMock ? mock.proofs(id) : get(`/trades/${id}/proofs`))
 export const reportDeposit = (id, form) => (useMock ? mock.reportDeposit(id, form) : post(`/trades/${id}/deposits`, form))

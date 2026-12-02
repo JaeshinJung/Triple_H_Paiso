@@ -6,6 +6,25 @@ const BOTS = ['김*호', '정*윤', '심*혁', '박*수', '이*진']
 
 const minAgo = (m) => new Date(Date.now() - m * 60000).toISOString()
 
+const LABEL = { AWARD_CONFIRMED: '낙찰 확정', REPAYMENT_CONFIRMED: '부분상환 확정' }
+
+function proof(receivableId, type, seq, at, amount, balance, sig, slot, hash) {
+  const label = type === 'REPAYMENT_CONFIRMED' && balance === 0 ? '완납 확정' : LABEL[type]
+  return {
+    receipt: {
+      event: {
+        eventId: `${receivableId}-${seq}`, receivableId, type, sequence: seq, confirmedAt: at,
+        amountKrw: String(amount), balanceAfterKrw: String(balance),
+      },
+      transactionId: sig,
+    },
+    slot,
+    memo: `fishcredit:v2 | ${label} (${type}) | 순번 ${seq} | sha256=${hash}`,
+    status: 'finalized',
+    verify: 'ok',
+  }
+}
+
 function seed() {
   return {
     loggedIn: false,
@@ -35,10 +54,28 @@ function seed() {
       },
     ],
     trades: [
+      // 증빙 API 가이드의 실제 Devnet 샘플 거래. Explorer에서 그대로 열림
+      {
+        id: 'TX-20261201-001', auctionId: 'D-115', title: '광어 D-115', boxes: 10, amount: 3500000,
+        wonAt: '2026-12-01T19:00:17.000Z',
+        deposits: [{ id: 'd0', amount: 3000000, name: '김도현', date: '2026-12-01', status: 'confirmed' }],
+        proofs: [
+          proof('sydney-smoke-262bbff9ab06875c', 'AWARD_CONFIRMED', 1, '2026-12-01T19:00:17.000Z', 3500000, 3500000,
+            '3M23QMaMTjNvsaMwdV3kxiSBiqvPLmCP3a44Ni2jXL14MEbLDEgNyWuJi3UpjmsKLJRgKtWyendSeRgQ1g4VYXaQ', 528496257,
+            '77a6a3bb3c61826b7ce6a1e2d4c704fc62ff4962632b6c551434302fd62c648b'),
+          proof('sydney-smoke-262bbff9ab06875c', 'REPAYMENT_CONFIRMED', 2, '2026-12-01T19:00:24.000Z', 3000000, 500000,
+            '28wxmkofnYjJc3UiXLkEVihoE2ZLTv5GPoPJeT8R3GXLNsLAzgcSqBPBg39EV3Vxt51NrSs1u8A2BFkFoTGFtzBD', 528496288,
+            'f76c95a8373bee6d4327dd0e79041e8dade8f0fca415847c3fe967c2fe15c8c5'),
+        ],
+      },
       {
         id: 'TX-20261123-004', auctionId: 'B-621', title: '고등어 B-621', boxes: 40, amount: 40000000,
         wonAt: '2026-11-23T06:10:00+09:00', deposits: [],
-        tx: { sig: '3vZJtq8P5n9yQe2rXw7KfLmB4sUaHc1dGjT6oNpR8iVbYzWkE2xCq5MuAh9DgFs7LtPnRb3eJw6KmZy1VaQo4TcX', slot: 371204118, hash: '9f2c4e1ab37d0c58e6f14b92a7d3c0e85b6a1f49d2c7e03b8a5f6d1c4e9b2a70' },
+        proofs: [
+          proof('TX-20261123-004', 'AWARD_CONFIRMED', 1, '2026-11-23T06:10:00+09:00', 40000000, 40000000,
+            '3vZJtq8P5n9yQe2rXw7KfLmB4sUaHc1dGjT6oNpR8iVbYzWkE2xCq5MuAh9DgFs7LtPnRb3eJw6KmZy1VaQo4TcX', 371204118,
+            '9f2c4e1ab37d0c58e6f14b92a7d3c0e85b6a1f49d2c7e03b8a5f6d1c4e9b2a70'),
+        ],
       },
       {
         id: 'TX-20261116-002', auctionId: 'B-204', title: '갈치 B-204', boxes: 15, amount: 18000000,
@@ -47,13 +84,30 @@ function seed() {
           { id: 'd1', amount: 8000000, name: '김도현', date: '2026-11-24', status: 'confirmed' },
           { id: 'd2', amount: 7000000, name: '김도현', date: '2026-11-30', status: 'confirmed' },
         ],
-        tx: { sig: '5KtPq2Wn8xFv3ZbLm7YdRc9JhUe4AoGs1TiNkB6pXyQwE3MzVa8DuCj2Hf5LrSn9KbYtWg4PxZc7Qe1VoJm6RdA', slot: 369881042, hash: '4b7e1d93c2a05f68e9d3b17c4a2f60e8d15c9b3a7e04f2d6c8b1a95e3f7d0c42' },
+        proofs: [
+          proof('TX-20261116-002', 'AWARD_CONFIRMED', 1, '2026-11-16T05:40:00+09:00', 18000000, 18000000,
+            '5KtPq2Wn8xFv3ZbLm7YdRc9JhUe4AoGs1TiNkB6pXyQwE3MzVa8DuCj2Hf5LrSn9KbYtWg4PxZc7Qe1VoJm6RdA', 369881042,
+            '4b7e1d93c2a05f68e9d3b17c4a2f60e8d15c9b3a7e04f2d6c8b1a95e3f7d0c42'),
+          proof('TX-20261116-002', 'REPAYMENT_CONFIRMED', 2, '2026-11-24T15:00:00+09:00', 8000000, 10000000,
+            '4hQm8WzK2Ya7Vt3NcLp9BsXe6RfJu1DgTo5Ki2MyHq8ZwCn4Ab7Ex3PvSj9Ld6GrFt2Uk5Ym1Nc8Hb4Wq7Za3XeR', 370102233,
+            '1c9e5a3f7b2d4e8a0c6f1b9d3e7a5c2f8b4d0e6a1c9f3b7e5d2a8c4f0b6e1d3a'),
+          proof('TX-20261116-002', 'REPAYMENT_CONFIRMED', 3, '2026-11-30T16:00:00+09:00', 7000000, 3000000,
+            '2Lp7Xc4Vb9Nq1Zt6Wm3Kr8Yf5Hd2Ja7Ue4Gs1To9Pk6Bx3Cn8Mv5Rq2Le7Sw4Dy1Fh6Ug3Ij9Ok2Pl5Qm8Rn1St4Uv', 371044512,
+            '6d2b8f4a0e7c3b9f5a1d8e2c6b4f0a9d3e7c1b5f8a2e6d0c4b9f3a7e1d5c8b2f'),
+        ],
       },
       {
         id: 'TX-20261101-001', auctionId: 'A-303', title: '오징어 A-303', boxes: 25, amount: 22000000,
         wonAt: '2026-11-01T05:20:00+09:00',
         deposits: [{ id: 'd3', amount: 22000000, name: '김도현', date: '2026-11-14', status: 'confirmed' }],
-        tx: { sig: '2NcVb8Lq4Zt7XwPe1KmRj5YsHd9GaUo3FiTn6BkCy2QvWe8MxSz4DpAh7JrLf1NgEb5KtWq9PyXc3Va6RoZm8TdH', slot: 366420557, hash: 'c18a5e2f9d4b07e3a6c1f58d2b9e4a70f3c6d81b5e2a9f40d7c3b6e1a8f5d2c09' },
+        proofs: [
+          proof('TX-20261101-001', 'AWARD_CONFIRMED', 1, '2026-11-01T05:20:00+09:00', 22000000, 22000000,
+            '2NcVb8Lq4Zt7XwPe1KmRj5YsHd9GaUo3FiTn6BkCy2QvWe8MxSz4DpAh7JrLf1NgEb5KtWq9PyXc3Va6RoZm8TdH', 366420557,
+            'c18a5e2f9d4b07e3a6c1f58d2b9e4a70f3c6d81b5e2a9f40d7c3b6e1a8f5d2c09'),
+          proof('TX-20261101-001', 'REPAYMENT_CONFIRMED', 2, '2026-11-14T14:00:00+09:00', 22000000, 0,
+            '5Yt2Rk8Nq4Wx7Lm1Zp9Cv3Bh6Js2Fd8Ga5Ue1Ko4Ti7Mx3Pq9Wn6Lr2Ys8Zc5Vb1Hk7Nj4Df9Gs3Ta6Ue2Kp8Rq5Mw', 368530990,
+            'a3f9c1e7b5d2084f6c3a9e1d7b5f2c8a4e0d6b3f9a1c7e5d2b8f4a0c6e3d9b1f'),
+        ],
       },
     ],
     usedKeys: [],
@@ -61,8 +115,8 @@ function seed() {
   }
 }
 
-let db = JSON.parse(localStorage.getItem('fc-mock') || 'null') || seed()
-const save = () => localStorage.setItem('fc-mock', JSON.stringify(db))
+let db = JSON.parse(localStorage.getItem('fc-mock2') || 'null') || seed()
+const save = () => localStorage.setItem('fc-mock2', JSON.stringify(db))
 
 export function resetMock() {
   db = seed()
@@ -114,7 +168,7 @@ function randomHex() {
 function makeTrade(a) {
   const now = new Date()
   const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`
-  const t = {
+  const t: any = {
     id: `TX-${ymd}-${String(db.trades.length + 1).padStart(3, '0')}`,
     auctionId: a.id,
     title: `${a.fish} ${a.id}`,
@@ -122,8 +176,12 @@ function makeTrade(a) {
     amount: topAmount(a),
     wonAt: now.toISOString(),
     deposits: [],
-    tx: { sig: randomSig(), slot: 372000000 + Math.floor(Math.random() * 100000), hash: randomHex() },
+    proofs: [],
   }
+  const p = proof(t.id, 'AWARD_CONFIRMED', 1, t.wonAt, t.amount, t.amount, randomSig(), 528500000 + Math.floor(Math.random() * 100000), randomHex())
+  p.status = 'pending'
+  p.verify = null
+  t.proofs.push(p)
   db.trades.unshift(t)
   return t
 }
@@ -156,6 +214,15 @@ function tick() {
     if (a.status === 'waiting' && now - a.closedAt >= 5000) {
       a.status = 'closed'
       if (leaders(a)[0]?.userId === ME) a.tradeId = makeTrade(a).id
+    }
+  }
+  // 데모용: Solana 기록은 6초 뒤 최종확정
+  for (const t of db.trades) {
+    for (const p of t.proofs) {
+      if (p.status === 'pending' && now - new Date(p.receipt.event.confirmedAt).getTime() >= 6000) {
+        p.status = 'finalized'
+        p.verify = 'ok'
+      }
     }
   }
   save()
@@ -239,6 +306,11 @@ export const mock = {
   trade(id) {
     tick()
     return delay(db.trades.find((t) => t.id === id), 100)
+  },
+  proofs(id) {
+    tick()
+    const t = db.trades.find((x) => x.id === id)
+    return delay({ cluster: 'devnet', receivableId: t.proofs[0]?.receipt.event.receivableId, proofs: t.proofs }, 300)
   },
   reportDeposit(id, form) {
     const t = db.trades.find((x) => x.id === id)
