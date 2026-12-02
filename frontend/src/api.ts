@@ -1,0 +1,30 @@
+import axios from 'axios'
+import { mock } from './mock'
+
+const useMock = import.meta.env.VITE_USE_MOCK !== 'false'
+
+const http = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL,
+  withCredentials: true,
+})
+
+const get = (url) => http.get(url).then((res) => res.data)
+const post = (url, data?, headers?) => http.post(url, data, { headers }).then((res) => res.data)
+
+// TODO: 백엔드 스펙 나오면 경로 맞추기
+export const login = (phone, password) => (useMock ? mock.login(phone, password) : post('/auth/login', { phone, password }))
+export const sendCode = (phone) => (useMock ? mock.sendCode() : post('/auth/code', { phone }))
+export const verifyCode = (phone, code) => (useMock ? mock.verifyCode(code) : post('/auth/code/verify', { phone, code }))
+export const applyQualification = (form) => (useMock ? mock.apply(form) : post('/me/qualification', form))
+export const logout = () => (useMock ? mock.logout() : post('/auth/logout'))
+export const getMe = () => (useMock ? mock.me() : get('/me'))
+export const getCredit = () => (useMock ? mock.credit() : get('/me/credit'))
+
+export const getAuctions = () => (useMock ? mock.auctions() : get('/auctions'))
+export const getAuction = (id) => (useMock ? mock.auction(id) : get(`/auctions/${id}`))
+export const placeBid = (id, key) =>
+  useMock ? mock.bid(id, key) : post(`/auctions/${id}/bids`, null, { 'Idempotency-Key': key })
+
+export const getTrades = () => (useMock ? mock.trades() : get('/trades'))
+export const getTrade = (id) => (useMock ? mock.trade(id) : get(`/trades/${id}`))
+export const reportDeposit = (id, form) => (useMock ? mock.reportDeposit(id, form) : post(`/trades/${id}/deposits`, form))
