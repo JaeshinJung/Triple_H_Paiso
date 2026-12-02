@@ -4,6 +4,10 @@
 
 ## 실행
 
+Windows면 레포 맨 위 `start.bat` 더블클릭. Node.js 없으면 설치부터 하고, 설치돼 있으면 바로 실행됨.
+
+직접 하려면
+
 ```
 cd frontend
 npm install
