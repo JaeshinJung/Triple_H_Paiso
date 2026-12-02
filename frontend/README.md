@@ -4,7 +4,9 @@
 
 ## 실행
 
-Windows면 레포 맨 위 `start.bat` 더블클릭. Node.js 없으면 설치부터 하고, 설치돼 있으면 바로 실행됨.
+레포 맨 위에서 Windows는 `start.bat`, Mac은 `start.command` 더블클릭. Node.js 없으면 설치부터 하고, 설치돼 있으면 바로 실행됨.
+
+Mac에서 "확인되지 않은 개발자" 경고가 뜨면 우클릭 → 열기.
 
 직접 하려면
 
