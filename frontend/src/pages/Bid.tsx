@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { getAuction, getCredit, placeBid } from '../api'
+import { getAuction, getCredit, leaveAuction, placeBid } from '../api'
 import TopBar from '../components/TopBar'
 import { newKey, won } from '../utils'
 
@@ -13,6 +13,7 @@ export default function Bid() {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [tieNotice, setTieNotice] = useState(false)
+  const [askLeave, setAskLeave] = useState(false)
   const lastTie = useRef(null)
 
   // TODO: 백엔드 붙으면 웹소켓으로 교체
@@ -37,6 +38,16 @@ export default function Bid() {
     if (auction.status === 'closed' && auction.tradeId) navigate(`/trades/${auction.tradeId}/result`, { replace: true })
   }, [auction, navigate])
 
+  const joined = auction && auction.status === 'live' && auction.bids.some((b) => b.mine)
+
+  // 새로고침이나 창 닫기는 브라우저 기본 경고만. 실제 취소는 서버가 접속 끊김으로 처리
+  useEffect(() => {
+    if (!joined) return
+    const warn = (e) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [joined])
+
   if (!auction || !credit) return <div className="page"><TopBar back /></div>
 
   const left = auction.endsAt ? Math.max(0, Math.ceil((auction.endsAt - now) / 1000)) : 30
@@ -54,9 +65,15 @@ export default function Bid() {
       .finally(() => setSending(false))
   }
 
+  const handleBack = () => (joined ? setAskLeave(true) : navigate(-1))
+
+  const handleLeave = () => {
+    leaveAuction(id).then(() => navigate(-1))
+  }
+
   return (
     <div className="page">
-      <TopBar back />
+      <TopBar back onBack={handleBack} />
       <h1 className="title">{auction.fish} {auction.id}</h1>
       <p className="sub">{auction.boxes}상자</p>
 
@@ -93,6 +110,17 @@ export default function Bid() {
           {noLimit ? '신용한도 초과로 입찰 신청이 불가능해요' : '입찰 손들기'}
         </button>
       </div>
+
+      {askLeave && (
+        <div className="dim">
+          <div className="modal">
+            <b>경매에서 나가시겠어요?</b>
+            <p className="muted">나가면 이 경매에서 한 입찰이 모두 취소돼요.</p>
+            <button className="btn" onClick={() => setAskLeave(false)}>계속 참여하기</button>
+            <button className="btn white" onClick={handleLeave}>나가기</button>
+          </div>
+        </div>
+      )}
 
       {tieNotice && (
         <div className="dim">

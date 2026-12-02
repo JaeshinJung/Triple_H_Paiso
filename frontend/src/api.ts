@@ -24,6 +24,8 @@ export const getAuctions = () => (useMock ? mock.auctions() : get('/auctions'))
 export const getAuction = (id) => (useMock ? mock.auction(id) : get(`/auctions/${id}`))
 export const placeBid = (id, key) =>
   useMock ? mock.bid(id, key) : post(`/auctions/${id}/bids`, null, { 'Idempotency-Key': key })
+// 입찰 중 나가면 내 입찰 취소
+export const leaveAuction = (id) => (useMock ? mock.leave(id) : post(`/auctions/${id}/leave`))
 
 export const getTrades = () => (useMock ? mock.trades() : get('/trades'))
 export const getTrade = (id) => (useMock ? mock.trade(id) : get(`/trades/${id}`))
