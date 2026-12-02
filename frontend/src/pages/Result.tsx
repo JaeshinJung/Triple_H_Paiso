@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { getCredit, getTrade } from '../api'
+import { getTrade } from '../api'
 import TopBar from '../components/TopBar'
 import { dueDate, fmtDate, won } from '../utils'
 
@@ -8,14 +8,12 @@ export default function Result() {
   const { id } = useParams()
   const navigate = useNavigate()
   const [trade, setTrade] = useState<any>(null)
-  const [credit, setCredit] = useState<any>(null)
 
   useEffect(() => {
     getTrade(id).then((data) => setTrade(data))
-    getCredit().then((data) => setCredit(data))
   }, [id])
 
-  if (!trade || !credit) return <div className="page"><TopBar back /></div>
+  if (!trade) return <div className="page"><TopBar back /></div>
 
   const paid = trade.deposits.filter((d) => d.status === 'confirmed').reduce((s, d) => s + d.amount, 0)
 
@@ -37,7 +35,8 @@ export default function Result() {
       <div className="card">
         <div className="muted" style={{ marginBottom: 8 }}>거래 세부내역</div>
         <div className="row"><span className="label">미상환 외상대금</span><span>{won(trade.amount - paid)}</span></div>
-        <div className="row"><span className="label">입찰 예약금액</span><span>{won(credit.reserved)}</span></div>
+        {/* 낙찰되면서 이 경매 예약액은 풀림 */}
+        <div className="row"><span className="label">입찰 예약금액</span><span>0원</span></div>
       </div>
 
       <Link to={`/trades/${id}/proof`} className="text-link">거래 증빙 확인하기</Link>
