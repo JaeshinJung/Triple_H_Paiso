@@ -1,7 +1,8 @@
 // 백엔드 나오기 전 임시 데이터. api.ts에서만 씀
+import { fmtDate } from './utils'
 
 const ME = 'me'
-const LIMIT = 60000000
+const LIMIT = 100000000
 const BOTS = ['김*호', '정*윤', '심*혁', '박*수', '이*진']
 
 const minAgo = (m) => new Date(Date.now() - m * 60000).toISOString()
@@ -56,9 +57,9 @@ function seed() {
     trades: [
       // 증빙 API 가이드의 실제 Devnet 샘플 거래. Explorer에서 그대로 열림
       {
-        id: 'TX-20261201-001', auctionId: 'D-115', title: '광어 D-115', boxes: 10, amount: 3500000,
+        id: 'TX-20261202-001', auctionId: 'D-115', title: '광어 D-115', boxes: 10, amount: 3500000,
         wonAt: '2026-12-01T19:00:17.000Z',
-        deposits: [{ id: 'd0', amount: 3000000, name: '김도현', date: '2026-12-01', status: 'confirmed' }],
+        deposits: [{ id: 'd0', amount: 3000000, name: '김도현', date: '2026-12-02', status: 'confirmed' }],
         proofs: [
           proof('sydney-smoke-262bbff9ab06875c', 'AWARD_CONFIRMED', 1, '2026-12-01T19:00:17.000Z', 3500000, 3500000,
             '3M23QMaMTjNvsaMwdV3kxiSBiqvPLmCP3a44Ni2jXL14MEbLDEgNyWuJi3UpjmsKLJRgKtWyendSeRgQ1g4VYXaQ', 528496257,
@@ -115,8 +116,8 @@ function seed() {
   }
 }
 
-let db = JSON.parse(localStorage.getItem('fc-mock2') || 'null') || seed()
-const save = () => localStorage.setItem('fc-mock2', JSON.stringify(db))
+let db = JSON.parse(localStorage.getItem('fc-mock5') || 'null') || seed()
+const save = () => localStorage.setItem('fc-mock5', JSON.stringify(db))
 
 export function resetMock() {
   db = seed()
@@ -142,7 +143,9 @@ function credit() {
   const reserved = db.auctions
     .filter((a) => isOpen(a) && leaders(a).some((b) => b.userId === ME))
     .reduce((s, a) => s + topAmount(a), 0)
-  return { limit: LIMIT, limitUntil: '2026-12-31', outstanding, reserved, repaid, available: LIMIT - outstanding - reserved }
+  // 팀 결정: 갚아도 한도 회복 안 됨. 기간 내 낙찰 총액이 한도를 차지함
+  const used = db.trades.reduce((s, t) => s + t.amount, 0)
+  return { limit: LIMIT, limitUntil: '2026-12-31T23:59:59+09:00', outstanding, reserved, repaid, available: LIMIT - used - reserved }
 }
 
 function addBid(a, userId, name, amount) {
@@ -167,7 +170,7 @@ function randomHex() {
 
 function makeTrade(a) {
   const now = new Date()
-  const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`
+  const ymd = fmtDate(now).replace(/\./g, '')
   const t: any = {
     id: `TX-${ymd}-${String(db.trades.length + 1).padStart(3, '0')}`,
     auctionId: a.id,
@@ -216,6 +219,21 @@ function tick() {
       if (leaders(a)[0]?.userId === ME) a.tradeId = makeTrade(a).id
     }
   }
+  // 데모용: 정산팀 입금 확인은 신고 5초 뒤 자동 승인
+  for (const t of db.trades) {
+    for (const d of t.deposits) {
+      if (d.status === 'reported' && now - d.reportedAt >= 5000) {
+        d.status = 'confirmed'
+        d.confirmedAt = now
+        const at = new Date(now).toISOString()
+        const p = proof(t.id, 'REPAYMENT_CONFIRMED', t.proofs.length + 1, at, d.amount, unpaid(t), randomSig(), 528500000 + Math.floor(Math.random() * 100000), randomHex())
+        p.status = 'pending'
+        p.verify = null
+        t.proofs.push(p)
+      }
+    }
+  }
+
   // 데모용: Solana 기록은 6초 뒤 최종확정
   for (const t of db.trades) {
     for (const p of t.proofs) {
@@ -254,13 +272,9 @@ export const mock = {
     return delay({ ok: true })
   },
   apply(form) {
-    db.user = { ...db.user, ...form, status: 'pending' }
+    // 데모용: 신청 3초 뒤 자동 승인
+    db.user = { ...db.user, ...form, status: 'pending', approveAt: Date.now() + 3000 }
     save()
-    // 데모용 자동 승인
-    setTimeout(() => {
-      db.user.status = 'approved'
-      save()
-    }, 2000)
     return delay(db.user)
   },
   logout() {
@@ -268,7 +282,13 @@ export const mock = {
     save()
     return delay({ ok: true })
   },
-  me: () => delay(db.loggedIn ? db.user : null, 50),
+  me() {
+    if (db.user.status === 'pending' && Date.now() >= db.user.approveAt) {
+      db.user.status = 'approved'
+      save()
+    }
+    return delay(db.loggedIn ? db.user : null, 50)
+  },
   credit() {
     tick()
     return delay(credit(), 100)
@@ -299,6 +319,22 @@ export const mock = {
     save()
     return delay(view(a))
   },
+  leave(id) {
+    tick()
+    const a = db.auctions.find((x) => x.id === id)
+    if (a.status === 'live' && a.bids.some((b) => b.userId === ME)) {
+      a.bids = a.bids.filter((b) => b.userId !== ME)
+      if (a.bids.length) {
+        a.price = topAmount(a)
+        a.endsAt = Date.now() + 30000
+      } else {
+        a.price = a.startPrice
+        a.endsAt = null
+      }
+      save()
+    }
+    return delay({ ok: true }, 100)
+  },
   trades() {
     tick()
     return delay(db.trades)
@@ -314,7 +350,8 @@ export const mock = {
   },
   reportDeposit(id, form) {
     const t = db.trades.find((x) => x.id === id)
-    t.deposits.push({ id: 'd' + Date.now(), ...form, status: 'reported' })
+    if (!(form.amount > 0) || form.amount > unpaid(t)) return fail('입금금액을 다시 확인해 주세요.')
+    t.deposits.push({ id: 'd' + Date.now(), ...form, status: 'reported', reportedAt: Date.now() })
     save()
     return delay(t)
   },

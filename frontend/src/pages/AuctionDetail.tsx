@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getAuction } from '../api'
 import TopBar from '../components/TopBar'
-import { won } from '../utils'
+import { fmtTime, won } from '../utils'
 
 export default function AuctionDetail() {
   const { id } = useParams()
@@ -15,7 +15,6 @@ export default function AuctionDetail() {
 
   if (!auction) return <div className="page tab"><TopBar back /></div>
 
-  const start = new Date(auction.startAt)
   const canJoin = auction.status === 'live' && !auction.busyIn
 
   return (
@@ -33,7 +32,7 @@ export default function AuctionDetail() {
         <div className="row"><span className="label">품위 등급</span><span>{auction.grade}</span></div>
         <div className="row"><span className="label">묶음 수량</span><span>{auction.boxes}상자</span></div>
         <div className="row"><span className="label">입찰 단위</span><span>{won(auction.step)}</span></div>
-        <div className="row"><span className="label">경매 시작</span><span>{String(start.getHours()).padStart(2, '0')}:{String(start.getMinutes()).padStart(2, '0')}</span></div>
+        <div className="row"><span className="label">경매 시작</span><span>{fmtTime(auction.startAt)}</span></div>
         <div className="row"><span className="label">현장 위치</span><span>{auction.location}</span></div>
         <div className="row"><span className="label">시작 가격</span><span>{won(auction.startPrice)}</span></div>
       </div>
