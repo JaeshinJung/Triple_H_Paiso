@@ -1,43 +1,58 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { getMe } from './api'
 import BottomNav from './components/BottomNav'
-import TopBar from './components/TopBar'
+import Apply from './pages/Apply'
 import AuctionDetail from './pages/AuctionDetail'
 import AuctionList from './pages/AuctionList'
 import Bid from './pages/Bid'
 import Home from './pages/Home'
+import Login from './pages/Login'
+import Me from './pages/Me'
+import Pending from './pages/Pending'
 import Proof from './pages/Proof'
 import Result from './pages/Result'
+import TradeDetail from './pages/TradeDetail'
+import Trades from './pages/Trades'
+import Verify from './pages/Verify'
 
-function Todo({ title, back = false }) {
-  return (
-    <div className="page tab">
-      <TopBar back={back} />
-      <h1 className="title">{title}</h1>
-    </div>
-  )
+function RequireAuth() {
+  const [me, setMe] = useState<any>(undefined)
+
+  useEffect(() => {
+    getMe().then((data) => setMe(data))
+  }, [])
+
+  if (me === undefined) return null
+  if (!me) return <Navigate to="/login" replace />
+  if (me.status === 'none') return <Navigate to="/verify" replace />
+  if (me.status !== 'approved') return <Navigate to="/pending" replace />
+  return <Outlet />
 }
 
 export default function App() {
   return (
     <div className="app">
       <Routes>
-        <Route path="/login" element={<Todo title="로그인" />} />
-        <Route path="/verify" element={<Todo title="휴대전화 인증" back />} />
-        <Route path="/apply" element={<Todo title="자격 신청" back />} />
-        <Route path="/pending" element={<Todo title="승인 대기" back />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/verify" element={<Verify />} />
+        <Route path="/apply" element={<Apply />} />
+        <Route path="/pending" element={<Pending />} />
 
-        <Route element={<BottomNav />}>
-          <Route path="/home" element={<Home />} />
-          <Route path="/auctions" element={<AuctionList />} />
-          <Route path="/auctions/:id" element={<AuctionDetail />} />
-          <Route path="/trades" element={<Todo title="거래 내역" />} />
-          <Route path="/trades/:id" element={<Todo title="상환 상세" back />} />
-          <Route path="/me" element={<Todo title="내 정보" />} />
+        <Route element={<RequireAuth />}>
+          <Route element={<BottomNav />}>
+            <Route path="/home" element={<Home />} />
+            <Route path="/auctions" element={<AuctionList />} />
+            <Route path="/auctions/:id" element={<AuctionDetail />} />
+            <Route path="/trades" element={<Trades />} />
+            <Route path="/me" element={<Me />} />
+          </Route>
+
+          <Route path="/auctions/:id/bid" element={<Bid />} />
+          <Route path="/trades/:id" element={<TradeDetail />} />
+          <Route path="/trades/:id/result" element={<Result />} />
+          <Route path="/trades/:id/proof" element={<Proof />} />
         </Route>
-
-        <Route path="/auctions/:id/bid" element={<Bid />} />
-        <Route path="/trades/:id/result" element={<Result />} />
-        <Route path="/trades/:id/proof" element={<Proof />} />
 
         <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>
