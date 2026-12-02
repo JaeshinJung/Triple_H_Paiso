@@ -1,0 +1,27 @@
+# fishcredit-web
+
+부산 블록체인 해커톤 FishCredit 중도매인 앱 프론트.
+
+## 실행
+
+```
+cd frontend
+npm install
+npm run dev
+```
+
+백엔드 없이 목업 데이터로 돌아감. 백엔드 붙일 때는 `.env.example`을 `.env`로 복사하고 `VITE_USE_MOCK=false`, `VITE_API_BASE_URL` 설정.
+
+목업 상태는 localStorage(`fc-mock`)에 저장됨. 초기화하려면 지우고 새로고침.
+
+## 구조
+
+```
+src/
+  api.ts        API 호출 전부 여기. 목업/실서버 분기
+  mock.ts       목업 데이터랑 가짜 응답
+  utils.ts      금액, 날짜 포맷
+  components/   TopBar, BottomNav
+  pages/        화면들
+  styles.css
+```
