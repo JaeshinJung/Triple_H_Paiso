@@ -5,6 +5,8 @@ import AuctionDetail from './pages/AuctionDetail'
 import AuctionList from './pages/AuctionList'
 import Bid from './pages/Bid'
 import Home from './pages/Home'
+import Proof from './pages/Proof'
+import Result from './pages/Result'
 
 function Todo({ title, back = false }) {
   return (
@@ -34,8 +36,8 @@ export default function App() {
         </Route>
 
         <Route path="/auctions/:id/bid" element={<Bid />} />
-        <Route path="/trades/:id/result" element={<Todo title="낙찰 결과" back />} />
-        <Route path="/trades/:id/proof" element={<Todo title="거래 증빙" back />} />
+        <Route path="/trades/:id/result" element={<Result />} />
+        <Route path="/trades/:id/proof" element={<Proof />} />
 
         <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>
