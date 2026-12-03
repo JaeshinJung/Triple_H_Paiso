@@ -44,9 +44,10 @@ export function tradeInfo(t) {
   const left = t.amount - paid
   const due = dueDate(t.wonAt)
   const overdue = left > 0 && fmtDate(due) < fmtDate(new Date())
-  let badge = ['미납', 'red']
-  if (left === 0) badge = ['완납', 'green']
-  else if (overdue) badge = ['연체', 'red']
-  else if (paid > 0) badge = ['부분 상환', 'orange']
+  // 피그마 status-badge: paid(완납) / overdue(미납, 빨강) / partial(부분 상환)
+  let badge = ['overdue', '미납']
+  if (left === 0) badge = ['paid', '완납']
+  else if (overdue) badge = ['overdue', '연체']
+  else if (paid > 0) badge = ['partial', '부분 상환']
   return { paid, checking, left, due, overdue, badge }
 }
