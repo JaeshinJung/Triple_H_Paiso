@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getAuction, getCredit, leaveAuction, placeBid } from '../api'
 import TopBar from '../components/TopBar'
+import { Button, Popup } from '../components/ui'
 import { newKey, won } from '../utils'
 
 export default function Bid() {
@@ -55,6 +56,8 @@ export default function Bid() {
   const need = auction.nextPrice - (myTop ? myTop.amount : 0)
   const noLimit = need > credit.available
   const live = auction.status === 'live'
+  // 같은 금액은 같은 순위(동률이면 둘 다 최고가)
+  const amounts = [...new Set(auction.bids.map((b) => b.amount))].sort((a: any, b: any) => b - a)
 
   const handleBid = () => {
     setSending(true)
@@ -77,80 +80,78 @@ export default function Bid() {
       <h1 className="title">{auction.fish} {auction.id}</h1>
       <p className="sub">{auction.boxes}상자</p>
 
-      <div className="card center">
-        <div className="muted">현재 가격</div>
+      <div className="card price-card">
+        <div className="label">현재 가격</div>
         <div className="price">{won(auction.price)}</div>
       </div>
 
-      <div className={'card center timer' + (left === 0 || !live ? ' done' : '')}>
-        <div className="count">⏱ 00:{String(left).padStart(2, '0')}</div>
-        <div className="muted small">
+      <div className={'card timer' + (left === 0 || !live ? ' done' : '')}>
+        <div className="count">
+          <span className="stopwatch"><img src="/img/stopwatch.png" alt="" /></span>
+          00:{String(left).padStart(2, '0')}
+        </div>
+        <div className="meta">
           {auction.endsAt ? '최고가 갱신 없이 30초가 지나면 경매가 종료돼요.' : '새 입찰이 들어오면 30초 카운트다운이 시작돼요.'}
         </div>
       </div>
 
-      <h2 className="section">입찰 신청 현황</h2>
+      <h2 className="bids-title">입찰 신청 현황</h2>
       <div className="bids">
-        {auction.bids.map((b, i) => (
-          <div key={b.id} className={'bid' + (b.top ? ' top' : '')}>
-            <span className="rank">{b.top ? '최고가' : i + 1}</span>
-            <span className="amount-row">
-              <span>{b.mine ? '나' : b.name}</span>
-              <span>{won(b.amount)}</span>
-            </span>
-          </div>
-        ))}
+        {auction.bids.map((b) => {
+          const rank = amounts.indexOf(b.amount) + 1
+          return (
+            <div key={b.id} className={'bid rank' + Math.min(rank, 3)}>
+              <span className="rank">{rank === 1 ? '최고가' : rank}</span>
+              <span className="amount-row">
+                <span>{b.mine ? '나' : b.name}</span>
+                <span>{won(b.amount)}</span>
+              </span>
+            </div>
+          )
+        })}
         {auction.bids.length === 0 && <p className="sub center">아직 입찰한 사람이 없어요.</p>}
       </div>
 
-      <div className="actions sticky">
-        {error && <p className="err">{error}</p>}
+      <div className="actions sticky fade">
+        {error && <p className="err center">{error}</p>}
         {live && !noLimit && <p className="hint">손들면 {won(auction.nextPrice)}에 입찰돼요.</p>}
-        <button className="btn" disabled={!live || noLimit || sending} onClick={handleBid}>
+        <Button disabled={!live || noLimit || sending} onClick={handleBid}>
           {noLimit ? '신용한도 초과로 입찰 신청이 불가능해요' : '입찰 손들기'}
-        </button>
+        </Button>
       </div>
 
       {askLeave && (
-        <div className="dim">
-          <div className="modal">
-            <b>경매에서 나가시겠어요?</b>
-            <p className="muted">나가면 이 경매에서 한 입찰이 모두 취소돼요.</p>
-            <button className="btn" onClick={() => setAskLeave(false)}>계속 참여하기</button>
-            <button className="btn white" onClick={handleLeave}>나가기</button>
+        <Popup fish title="현재 경매 페이지를 이탈하시겠어요?">
+          <p>경매 진행 도중 페이지를 이탈하면 입찰 참여가<br />자동 취소돼요.</p>
+          <div className="popup-buttons">
+            <Button small onClick={() => setAskLeave(false)}>계속 참여하기</Button>
+            <Button small secondary onClick={handleLeave}>나가기</Button>
           </div>
-        </div>
+        </Popup>
       )}
 
       {tieNotice && (
-        <div className="dim">
-          <div className="modal">
-            <p>
-              현재 낙찰후보의 금액이 동일하여 <b>부산공동어시장</b>님이 입찰금액을 10만원 상향하였습니다.
-            </p>
-            <button className="btn" onClick={() => setTieNotice(false)}>확인</button>
+        <Popup title="최고가가 같아요">
+          <p>현재 낙찰후보의 금액이 동일하여 부산공동어시장님이 입찰금액을 10만원 상향하였습니다.</p>
+          <div className="popup-buttons">
+            <Button onClick={() => setTieNotice(false)}>확인</Button>
           </div>
-        </div>
+        </Popup>
       )}
 
       {auction.status === 'waiting' && auction.iWon && (
-        <div className="dim">
-          <div className="modal">
-            <div className="fish">🐟</div>
-            <b>최고 입찰가를 제안하셨어요.</b>
-            <p className="muted">경매사가 낙찰 결과를 최종 확정하는 동안 조금만 기다려주세요.</p>
-          </div>
-        </div>
+        <Popup fish title="최고 입찰가를 제안하셨습니다.">
+          <p>경매사가 낙찰 결과를 최종 확정하는 동안<br />조금만 기다려주세요.</p>
+        </Popup>
       )}
 
       {!live && !auction.iWon && (
-        <div className="dim">
-          <div className="modal">
-            <b>경매가 끝났어요.</b>
-            <p className="muted">이번 경매는 다른 분이 최고가로 입찰했어요.</p>
-            <button className="btn" onClick={() => navigate('/auctions')}>다른 경매 보러가기</button>
+        <Popup title="경매가 끝났어요.">
+          <p>이번 경매는 다른 분이 최고가로 입찰했어요.</p>
+          <div className="popup-buttons">
+            <Button onClick={() => navigate('/auctions')}>다른 경매 보러가기</Button>
           </div>
-        </div>
+        </Popup>
       )}
     </div>
   )

@@ -36,7 +36,7 @@ src/
   api.ts        API 호출 전부 여기. 목업/실서버 분기
   mock.ts       목업 데이터랑 가짜 응답
   utils.ts      금액, 날짜 포맷
-  components/   TopBar, BottomNav
+  components/   TopBar, BottomNav, ui.tsx(피그마 컴포넌트)
   pages/        화면들
   styles.css
 ```

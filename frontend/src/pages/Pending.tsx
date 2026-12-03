@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getMe } from '../api'
 import TopBar from '../components/TopBar'
+import { Button } from '../components/ui'
 
 export default function Pending() {
   const navigate = useNavigate()
@@ -17,8 +18,8 @@ export default function Pending() {
   const approved = me?.status === 'approved'
 
   return (
-    <div className="page">
-      <TopBar back />
+    <div className="page white">
+      <TopBar back profile={false} />
       <h1 className="title center">{approved ? '승인이 완료됐어요!' : '자격을 확인하고 있어요.'}</h1>
       <p className="sub center">어시장 담당자가 등록 정보를 확인하면 경매에 참여할 수 있습니다.</p>
 
@@ -29,7 +30,7 @@ export default function Pending() {
       </div>
 
       <div className="actions">
-        <button className="btn" disabled={!approved} onClick={() => navigate('/home', { replace: true })}>시작하기</button>
+        <Button disabled={!approved} onClick={() => navigate('/home', { replace: true })}>시작하기</Button>
       </div>
     </div>
   )

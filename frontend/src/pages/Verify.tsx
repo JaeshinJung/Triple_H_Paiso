@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getMe, sendCode, verifyCode } from '../api'
 import TopBar from '../components/TopBar'
+import { Button } from '../components/ui'
 
 export default function Verify() {
   const navigate = useNavigate()
@@ -44,8 +45,8 @@ export default function Verify() {
   }
 
   return (
-    <div className="page">
-      <TopBar back />
+    <div className="page white">
+      <TopBar back profile={false} />
       <h1 className="title center">인증번호를 입력해 주세요.</h1>
       <p className="sub center">{me?.phone}로 인증번호를 보냈습니다.</p>
 
@@ -63,7 +64,7 @@ export default function Verify() {
       <p className="demo">데모 인증번호 1234</p>
 
       <div className="actions">
-        <button className="btn" disabled={code.join('').length < 4 || left === 0} onClick={handleVerify}>인증하기</button>
+        <Button disabled={code.join('').length < 4 || left === 0} onClick={handleVerify}>인증하기</Button>
       </div>
     </div>
   )

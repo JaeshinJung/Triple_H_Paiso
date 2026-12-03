@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getAuctions, getCredit, getMe, getTrades } from '../api'
 import TopBar from '../components/TopBar'
+import { AuctionCard, Button } from '../components/ui'
 import { dueDate, fmtDate, fmtMD, won, wonShort } from '../utils'
 
 export default function Home() {
@@ -42,7 +43,7 @@ export default function Home() {
       {credit && (
         <div className="card">
           <div className="label-lg">나의 남은 신용한도</div>
-          <div className="price left">{won(credit.available)}</div>
+          <div className="big">{won(credit.available)}</div>
           <div className="bar">
             <span style={{ width: (credit.repaid / credit.limit) * 100 + '%' }} />
             <span className="unpaid" style={{ width: (credit.outstanding / credit.limit) * 100 + '%' }} />
@@ -56,23 +57,14 @@ export default function Home() {
         </div>
       )}
 
-      <button className="btn" onClick={() => navigate('/trades')}>내 거래 내역 자세히 보기</button>
+      <Button onClick={() => navigate('/trades')}>내 거래 내역 자세히 보기</Button>
 
       <div className="section-head">
         <h2>진행중인 경매</h2>
         <Link to="/auctions">전체보기</Link>
       </div>
       <div className="hscroll">
-        {auctions.map((a) => (
-          <Link key={a.id} to={`/auctions/${a.id}`} className="card mini-auction">
-            <div className="thumb" style={{ backgroundImage: `url(/img/${a.img}.jpg)` }} />
-            <div>
-              <div>{a.fish} <span className="badge green">진행 중</span></div>
-              <div className="muted">{a.boxes} 상자 / {a.hall}</div>
-              <u>경매 상세보기</u>
-            </div>
-          </Link>
-        ))}
+        {auctions.map((a) => <AuctionCard key={a.id} auction={a} compact />)}
         {auctions.length === 0 && <p className="sub">진행 중인 경매가 없어요.</p>}
       </div>
 
@@ -85,20 +77,20 @@ export default function Home() {
           <Link key={t.id} to={`/trades/${t.id}`} className="due-row">
             <span className="circle">✓</span>
             <b>{wonShort(t.left)}</b>
-            <span className="muted">{t.title} {fmtMD(t.due)}까지</span>
+            <span className="meta">{t.title} {fmtMD(t.due)}까지</span>
           </Link>
         ))}
-        {soon.length === 0 && <p className="muted">곧 갚아야 할 외상대금이 없어요.</p>}
+        {soon.length === 0 && <p className="meta">곧 갚아야 할 외상대금이 없어요.</p>}
         <hr />
         <div className="label-lg">연체중인 거래</div>
         {overdue.map((t) => (
           <Link key={t.id} to={`/trades/${t.id}`} className="due-row overdue">
             <span className="circle">!</span>
             <b>{wonShort(t.left)}</b>
-            <span className="muted">{t.title} {fmtMD(t.due)} 기한</span>
+            <span className="meta">{t.title} {fmtMD(t.due)} 기한</span>
           </Link>
         ))}
-        {overdue.length === 0 && <p className="muted">연체중인 거래가 없어요.</p>}
+        {overdue.length === 0 && <p className="meta">연체중인 거래가 없어요.</p>}
       </div>
     </div>
   )

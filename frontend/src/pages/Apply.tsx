@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { applyQualification, getMe } from '../api'
 import TopBar from '../components/TopBar'
+import { Button, Field, UploadBox } from '../components/ui'
 
 export default function Apply() {
   const navigate = useNavigate()
@@ -20,32 +21,26 @@ export default function Apply() {
   }
 
   return (
-    <div className="page">
-      <TopBar back />
-      <h1 className="title center">중도매인 자격을 확인할게요.</h1>
+    <div className="page white">
+      <TopBar back profile={false} />
+      <h1 className="title center" style={{ marginBottom: 32 }}>중도매인 자격을 확인할게요.</h1>
 
-      <div className="field" style={{ marginTop: 24 }}>
-        <label>이름</label>
+      <Field label="이름">
         <input value={name} onChange={(e) => setName(e.target.value)} />
-      </div>
-      <div className="field">
-        <label>소속 어시장</label>
+      </Field>
+      <Field label="소속 어시장">
         <select value={market} onChange={(e) => setMarket(e.target.value)}>
           <option>부산공동어시장</option>
         </select>
-      </div>
-      <div className="field">
-        <label>중도매인 등록번호</label>
+      </Field>
+      <Field label="중도매인 등록번호">
         <input inputMode="numeric" value={regNo} onChange={(e) => setRegNo(e.target.value)} placeholder="12345678" />
-      </div>
+      </Field>
 
-      <label className="upload">
-        <input type="file" hidden onChange={(e) => setFile(e.target.files[0])} />
-        {file ? <>✓ 중도매인 등록증이 첨부되었습니다!</> : <>⇪<br />중도매인 등록증 첨부</>}
-      </label>
+      <UploadBox file={file} onFile={setFile} label="중도매인 등록증 첨부" doneLabel="중도매인 등록증이 첨부되었습니다!" />
 
       <div className="actions">
-        <button className="btn" disabled={!name || !regNo} onClick={handleSubmit}>확인 요청하기</button>
+        <Button disabled={!name || !regNo} onClick={handleSubmit}>확인 요청하기</Button>
       </div>
     </div>
   )

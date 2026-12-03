@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getTrade } from '../api'
 import TopBar from '../components/TopBar'
+import { Button } from '../components/ui'
 import { dueDate, fmtDate, won } from '../utils'
 
 export default function Result() {
@@ -24,8 +25,8 @@ export default function Result() {
       <p className="sub">경매사가 낙찰 결과를 최종 확정했어요.</p>
 
       <div className="card">
-        <div className="muted">최종 낙찰 금액</div>
-        <div className="price left">{won(trade.amount)}</div>
+        <div className="label-lg">최종 낙찰 금액</div>
+        <div className="big">{won(trade.amount)}</div>
         <hr />
         <div className="row"><span className="label">항목</span><span>{trade.title}</span></div>
         <div className="row"><span className="label">거래번호</span><span>{trade.id}</span></div>
@@ -33,7 +34,7 @@ export default function Result() {
       </div>
 
       <div className="card">
-        <div className="muted" style={{ marginBottom: 8 }}>거래 세부내역</div>
+        <div className="label-lg" style={{ marginBottom: 8 }}>거래 세부내역</div>
         <div className="row"><span className="label">미상환 외상대금</span><span>{won(trade.amount - paid)}</span></div>
         {/* 낙찰되면서 이 경매 예약액은 풀림 */}
         <div className="row"><span className="label">입찰 예약금액</span><span>0원</span></div>
@@ -42,8 +43,8 @@ export default function Result() {
       <Link to={`/trades/${id}/proof`} className="text-link">거래 증빙 확인하기</Link>
 
       <div className="actions">
-        <button className="btn" onClick={() => navigate('/trades')}>거래 목록 보기</button>
-        <button className="btn white" onClick={() => navigate('/auctions')}>다른 경매 보러가기</button>
+        <Button onClick={() => navigate('/trades')}>거래 목록 보기</Button>
+        <Button secondary onClick={() => navigate('/auctions')}>다른 경매 보러가기</Button>
       </div>
     </div>
   )

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getMe, getTrade, reportDeposit } from '../api'
 import TopBar from '../components/TopBar'
+import { Badge, Button, Field, Sheet, UploadBox } from '../components/ui'
 import { fmtDate, tradeInfo, won } from '../utils'
 
 export default function TradeDetail() {
@@ -69,7 +70,7 @@ export default function TradeDetail() {
 
       <div className="card">
         <div className="label-lg">남은 외상대금</div>
-        <div className="price left">{won(info.left)}</div>
+        <div className="big">{won(info.left)}</div>
         <hr />
         <div className="row"><span className="label">최초 낙찰금액</span><span>{won(trade.amount)}</span></div>
         <div className="row"><span className="label">확인된 상환금액</span><span>{won(info.paid)}</span></div>
@@ -78,58 +79,44 @@ export default function TradeDetail() {
           <span className={info.overdue ? 'red' : ''}>{fmtDate(info.due)}{info.overdue && ' (연체)'}</span>
         </div>
         <div className="bar"><span style={{ width: (info.paid / trade.amount) * 100 + '%' }} /></div>
-        <div className="muted small">전체 금액의 약 {Math.round((info.paid / trade.amount) * 100)}%를 상환했어요.</div>
+        <div className="bar-caption" style={{ textAlign: 'left' }}>전체 금액의 약 {Math.round((info.paid / trade.amount) * 100)}%를 상환했어요.</div>
       </div>
 
-      {trade.deposits.length > 0 && <h2 className="section left">상환 내역</h2>}
+      {trade.deposits.length > 0 && <h2 className="section">상환 내역</h2>}
       {[...trade.deposits].reverse().map((d) => (
-        <div key={d.id} className="card">
-          <div>
-            <b>{won(d.amount)}</b>{' '}
-            {d.status === 'confirmed' && <span className="badge green">확인 완료</span>}
-            {d.status === 'reported' && <span className="badge orange">확인 중</span>}
+        <div key={d.id} className="card deposit">
+          <div className="amount">
+            {won(d.amount)}
+            {d.status === 'confirmed' ? <Badge status="paid">확인 완료</Badge> : <Badge status="partial">확인 중</Badge>}
           </div>
-          <div className="muted" style={{ marginTop: 6 }}>
-            {d.date.replace(/-/g, '.')} {d.status === 'confirmed' ? '입금확인' : '입금 신고'}
-          </div>
+          <div className="meta">{d.date.replace(/-/g, '.')} {d.status === 'confirmed' ? '입금확인' : '입금 신고'}</div>
         </div>
       ))}
 
       <div className="actions">
         {info.left > 0 && (
-          <button className="btn" disabled={info.checking > 0} onClick={handleOpen}>
+          <Button disabled={info.checking > 0} onClick={handleOpen}>
             {info.checking > 0 ? '정산팀이 확인 중이에요' : '입금 내역 제출하기'}
-          </button>
+          </Button>
         )}
-        <button className="btn white" onClick={() => navigate(`/trades/${id}/proof`)}>거래 증빙 확인하기</button>
+        <Button secondary onClick={() => navigate(`/trades/${id}/proof`)}>거래 증빙 확인하기</Button>
       </div>
 
       {open && (
-        <div className="dim sheet-dim" onClick={() => setOpen(false)}>
-          <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="grip" />
-            <h2>입금 정보를 알려주세요</h2>
-            <p className="sub">은행에서 직접 송금한 뒤 입력해주세요.</p>
-            <div className="field">
-              <label>입금금액</label>
-              <input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))} />
-            </div>
-            <div className="field">
-              <label>입금자명</label>
-              <input value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
-            <div className="field">
-              <label>입금일</label>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            </div>
-            <label className="upload small">
-              <input type="file" hidden onChange={(e) => setFile(e.target.files[0])} />
-              {file ? '✓ 입금 증빙이 첨부되었습니다!' : '⇪ 입금 증빙 첨부(선택)'}
-            </label>
-            {error && <p className="err">{error}</p>}
-            <button className="btn" disabled={!amount || !name || !date} onClick={handleSubmit}>정산팀에 제출하기</button>
-          </div>
-        </div>
+        <Sheet title="입금 정보를 알려주세요" sub="은행에서 직접 송금한 뒤 입력해주세요." onClose={() => setOpen(false)}>
+          <Field label="입금금액">
+            <input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))} />
+          </Field>
+          <Field label="입금자명">
+            <input value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <Field label="입금일">
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          </Field>
+          <UploadBox file={file} onFile={setFile} label="입금 증빙 첨부(선택)" doneLabel="입금 증빙이 첨부되었습니다!" />
+          {error && <p className="err">{error}</p>}
+          <Button disabled={!amount || !name || !date} onClick={handleSubmit}>입금 확인 요청하기</Button>
+        </Sheet>
       )}
     </div>
   )

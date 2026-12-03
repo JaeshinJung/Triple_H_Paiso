@@ -62,7 +62,7 @@ export default function Proof() {
       </div>
 
       <div className="card">
-        <div className="muted" style={{ marginBottom: 8 }}>온체인 메모</div>
+        <div className="label-lg" style={{ marginBottom: 8 }}>온체인 메모</div>
         <div className="row"><span className="label">이벤트</span><span>{eventLabel(e)}</span></div>
         <div className="row"><span className="label">거래 내 순번</span><span>{e.sequence}</span></div>
         <div className="row"><span className="label">증빙해시</span><span className="mono">{short(hash)}</span></div>

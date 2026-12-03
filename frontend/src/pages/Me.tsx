@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getMe, logout } from '../api'
 import TopBar from '../components/TopBar'
+import { Button } from '../components/ui'
 
 export default function Me() {
   const navigate = useNavigate()
@@ -23,7 +24,7 @@ export default function Me() {
           <div className="row"><span className="label">등록번호</span><span>{me.regNo}</span></div>
         </div>
       )}
-      <button className="btn white" onClick={() => logout().then(() => navigate('/login', { replace: true }))}>로그아웃</button>
+      <Button secondary onClick={() => logout().then(() => navigate('/login', { replace: true }))}>로그아웃</Button>
     </div>
   )
 }

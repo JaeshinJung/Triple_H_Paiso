@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { getTrades } from '../api'
 import TopBar from '../components/TopBar'
+import { Tabs, TransactionCard } from '../components/ui'
 import { fmtDate, tradeInfo, won } from '../utils'
 
 export default function Trades() {
@@ -26,29 +26,24 @@ export default function Trades() {
 
       <div className="card">
         <div className="label-lg">전체 남은 외상대금</div>
-        <div className="price left">{won(totalLeft)}</div>
+        <div className="big">{won(totalLeft)}</div>
         <hr />
         <div className="row"><span className="label">연체금액</span><span className={overdue ? 'red' : ''}>{won(overdue)}</span></div>
         <div className="row"><span className="label">입금 확인 중</span><span>{won(checking)}</span></div>
       </div>
 
-      <div className="tabs">
-        <button className={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>전체</button>
-        <button className={tab === 'unpaid' ? 'on' : ''} onClick={() => setTab('unpaid')}>미상환</button>
-        <button className={tab === 'paid' ? 'on' : ''} onClick={() => setTab('paid')}>완납</button>
-      </div>
+      <Tabs tabs={[['all', '전체'], ['unpaid', '미상환'], ['paid', '완납']]} value={tab} onChange={setTab} />
 
       {list.map((t) => (
-        <Link key={t.id} to={`/trades/${t.id}`} className="card trade-card">
-          <div className="auction-card-head">
-            <span>{t.title} <span className={'badge ' + t.info.badge[1]}>{t.info.badge[0]}</span></span>
-            <span>›</span>
-          </div>
-          <div className="trade-amount">
-            {t.info.paid > 0 && t.info.left > 0 ? '남은 외상대금' : '외상대금'} {won(t.info.left)}
-          </div>
-          <div className="muted">상환기한 {fmtDate(t.info.due)}</div>
-        </Link>
+        <TransactionCard
+          key={t.id}
+          to={`/trades/${t.id}`}
+          title={t.title}
+          status={t.info.badge[0]}
+          label={t.info.badge[1]}
+          amount={`${t.info.paid > 0 && t.info.left > 0 ? '남은 외상대금' : '외상대금'} ${won(t.info.left)}`}
+          due={`상환기한 ${fmtDate(t.info.due)}`}
+        />
       ))}
     </div>
   )
