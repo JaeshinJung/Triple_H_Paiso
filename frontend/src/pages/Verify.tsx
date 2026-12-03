@@ -45,10 +45,12 @@ export default function Verify() {
   }
 
   return (
-    <div className="page white">
+    <div className="page white auth">
       <TopBar back profile={false} />
-      <h1 className="title center">인증번호를 입력해 주세요.</h1>
-      <p className="sub center">{me?.phone}로 인증번호를 보냈습니다.</p>
+      <div className="head">
+        <h1>인증번호를 입력해 주세요.</h1>
+        <p>{me?.phone}로 인증번호를 보냈어요.</p>
+      </div>
 
       <div className="code-boxes">
         {code.map((c, i) => (
@@ -63,7 +65,7 @@ export default function Verify() {
       {error && <p className="err">{error}</p>}
       <p className="demo">데모 인증번호 1234</p>
 
-      <div className="actions">
+      <div className="actions fade">
         <Button disabled={code.join('').length < 4 || left === 0} onClick={handleVerify}>인증하기</Button>
       </div>
     </div>

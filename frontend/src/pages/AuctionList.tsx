@@ -17,9 +17,9 @@ export default function AuctionList() {
     .filter((a) => !q || a.fish.includes(q) || a.id.toLowerCase().includes(q.toLowerCase()))
 
   return (
-    <div className="page tab">
+    <div className="page tab list-page">
       <TopBar />
-      <h1 className="title" style={{ marginBottom: 16 }}>경매</h1>
+      <h1 className="title">경매</h1>
       <SearchBar placeholder="어종, 경매번호 검색" value={q} onChange={(e) => setQ(e.target.value)} />
       <Tabs tabs={[['live', '진행 중'], ['scheduled', '예정']]} value={tab} onChange={setTab} />
       {list.map((a) => <AuctionCard key={a.id} auction={a} />)}

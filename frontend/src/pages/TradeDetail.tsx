@@ -93,7 +93,7 @@ export default function TradeDetail() {
         </div>
       ))}
 
-      <div className="actions">
+      <div className="actions fade">
         {info.left > 0 && (
           <Button disabled={info.checking > 0} onClick={handleOpen}>
             {info.checking > 0 ? '정산팀이 확인 중이에요' : '입금 내역 제출하기'}
@@ -111,11 +111,14 @@ export default function TradeDetail() {
             <input value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           <Field label="입금일">
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <div className="date-input">
+              <span>{date.replace(/-/g, '.')}</span>
+              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            </div>
           </Field>
           <UploadBox file={file} onFile={setFile} label="입금 증빙 첨부(선택)" doneLabel="입금 증빙이 첨부되었습니다!" />
           {error && <p className="err">{error}</p>}
-          <Button disabled={!amount || !name || !date} onClick={handleSubmit}>입금 확인 요청하기</Button>
+          <Button disabled={!amount || !name || !date} onClick={handleSubmit}>정산팀에 제출하기</Button>
         </Sheet>
       )}
     </div>
