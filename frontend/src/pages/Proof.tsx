@@ -61,8 +61,8 @@ export default function Proof() {
         {!pending && <div className={p.verify === 'ok' ? 'check' : 'check fail'}>{verifyText[p.verify] || '증빙 확인 중'}</div>}
       </div>
 
-      <div className="card">
-        <div className="label-lg" style={{ marginBottom: 8 }}>온체인 메모</div>
+      <div className="card memo">
+        <div className="label-lg">온체인 메모</div>
         <div className="row"><span className="label">이벤트</span><span>{eventLabel(e)}</span></div>
         <div className="row"><span className="label">거래 내 순번</span><span>{e.sequence}</span></div>
         <div className="row"><span className="label">증빙해시</span><span className="mono">{short(hash)}</span></div>
@@ -82,7 +82,7 @@ export default function Proof() {
         </div>
       )}
 
-      <div className="actions">
+      <div className="actions fade">
         <a
           className={pending ? 'btn disabled' : 'btn'}
           href={pending ? undefined : explorerUrl(p.receipt.transactionId)}

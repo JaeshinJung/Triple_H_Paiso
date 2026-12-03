@@ -22,7 +22,7 @@ export default function Trades() {
     <div className="page tab">
       <TopBar />
       <h1 className="title">거래 내역</h1>
-      <p className="sub">경매사가 최종 확정한 낙찰 거래예요.</p>
+      <p className="sub">경매사가 낙찰 결과를 최종 확정했어요.</p>
 
       <div className="card">
         <div className="label-lg">전체 남은 외상대금</div>

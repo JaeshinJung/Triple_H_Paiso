@@ -34,15 +34,13 @@ export default function Result() {
       </div>
 
       <div className="card">
-        <div className="label-lg" style={{ marginBottom: 8 }}>거래 세부내역</div>
+        <div className="label-lg" style={{ marginBottom: 20 }}>거래 세부내역</div>
         <div className="row"><span className="label">미상환 외상대금</span><span>{won(trade.amount - paid)}</span></div>
-        {/* 낙찰되면서 이 경매 예약액은 풀림 */}
-        <div className="row"><span className="label">입찰 예약금액</span><span>0원</span></div>
       </div>
 
       <Link to={`/trades/${id}/proof`} className="text-link">거래 증빙 확인하기</Link>
 
-      <div className="actions">
+      <div className="actions fade">
         <Button onClick={() => navigate('/trades')}>거래 목록 보기</Button>
         <Button secondary onClick={() => navigate('/auctions')}>다른 경매 보러가기</Button>
       </div>

@@ -41,7 +41,7 @@ export default function Home() {
       </h1>
 
       {credit && (
-        <div className="card">
+        <div className="card credit">
           <div className="label-lg">나의 남은 신용한도</div>
           <div className="big">{won(credit.available)}</div>
           <div className="bar">
@@ -49,7 +49,7 @@ export default function Home() {
             <span className="unpaid" style={{ width: (credit.outstanding / credit.limit) * 100 + '%' }} />
           </div>
           <div className="bar-caption">
-            총 승인한도(~{fmtDate(credit.limitUntil)}) <b>{wonShort(credit.limit)}</b>
+            총 승인한도 <b>{wonShort(credit.limit)}</b>
           </div>
           <hr />
           <div className="row"><span className="label">미상환 외상대금</span><span>{wonShort(credit.outstanding)}</span></div>
@@ -57,7 +57,7 @@ export default function Home() {
         </div>
       )}
 
-      <Button onClick={() => navigate('/trades')}>내 거래 내역 자세히 보기</Button>
+      <Button small onClick={() => navigate('/trades')}>내 거래 내역 자세히 보기</Button>
 
       <div className="section-head">
         <h2>진행중인 경매</h2>
@@ -75,12 +75,12 @@ export default function Home() {
         <div className="label-lg">곧 갚아야 할 외상대금</div>
         {soon.map((t) => (
           <Link key={t.id} to={`/trades/${t.id}`} className="due-row">
-            <span className="circle">✓</span>
+            <span className="check-icon"><img src="/icons/circle-check.svg" width="22" height="22" alt="" /></span>
             <b>{wonShort(t.left)}</b>
             <span className="meta">{t.title} {fmtMD(t.due)}까지</span>
           </Link>
         ))}
-        {soon.length === 0 && <p className="meta">곧 갚아야 할 외상대금이 없어요.</p>}
+        {soon.length === 0 && <p className="empty">곧 갚아야 할 외상대금이 없어요.</p>}
         <hr />
         <div className="label-lg">연체중인 거래</div>
         {overdue.map((t) => (
@@ -90,7 +90,7 @@ export default function Home() {
             <span className="meta">{t.title} {fmtMD(t.due)} 기한</span>
           </Link>
         ))}
-        {overdue.length === 0 && <p className="meta">연체중인 거래가 없어요.</p>}
+        {overdue.length === 0 && <p className="empty">연체중인 거래가 없어요.</p>}
       </div>
     </div>
   )
