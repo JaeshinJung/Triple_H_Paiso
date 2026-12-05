@@ -20,6 +20,15 @@ npm run dev
 
 목업 상태는 localStorage(`fc-mock5`)에 저장됨. 주소 뒤에 `?reset` 붙이면 초기화.
 
+## 거래 증빙
+
+`api/proofs.js`가 거래 증빙 API를 대신 호출함 (Vercel 함수, `npm run dev`에서도 동작). 토큰은 서버에만 둠.
+
+- 로컬: `frontend/.env.local`에 `FISHCREDIT_API_TOKEN=...`
+- 배포: Vercel 프로젝트 환경변수에 `FISHCREDIT_API_TOKEN`
+
+목업에서 새로 낙찰되거나 입금이 확인되면 Devnet에 실제로 기록됨. 토큰이 없으면 가짜 증빙으로 대신함.
+
 ## 데모
 
 - 로그인 비밀번호 `demo1234`, 휴대폰 번호는 아무거나
@@ -32,6 +41,8 @@ npm run dev
 ## 구조
 
 ```
+api/
+  proofs.js     거래 증빙 API 중계 (토큰 보관)
 src/
   api.ts        API 호출 전부 여기. 목업/실서버 분기
   mock.ts       목업 데이터랑 가짜 응답
