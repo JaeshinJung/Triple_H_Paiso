@@ -112,6 +112,7 @@ function seed() {
       },
     ],
     usedKeys: [],
+    nonce: randomHex().slice(0, 8),
     lastTick: Date.now(),
   }
 }
@@ -168,11 +169,55 @@ function randomHex() {
   return s
 }
 
+// 새 낙찰·상환은 /api/proofs로 실제 Devnet에 기록. 실패하면 가짜 증빙으로 대신함
+function addProof(t, type, at, amount, balance) {
+  const seq = t.proofs.length + 1
+  const rid = t.receivableId || t.id
+  const p: any = proof(rid, type, seq, at, amount, balance, '', null, '')
+  p.status = 'pending'
+  p.verify = null
+  p.memo = ''
+  t.proofs.push(p)
+  if (!t.receivableId) {
+    fakeProof(p)
+    return
+  }
+  p.real = true
+  fetch('/api/proofs', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event: p.receipt.event }),
+  })
+    .then((res) => res.json())
+    .then((data) => {
+      if (data.status !== 200 && data.status !== 202) throw new Error(data.status)
+    })
+    .catch(() => {
+      const x = findProof(p.receipt.event.eventId)
+      if (x) fakeProof(x)
+      save()
+    })
+}
+
+function fakeProof(p) {
+  const e = p.receipt.event
+  const f = proof(e.receivableId, e.type, e.sequence, e.confirmedAt, +e.amountKrw, +e.balanceAfterKrw,
+    randomSig(), 528500000 + Math.floor(Math.random() * 100000), randomHex())
+  Object.assign(p, f, { status: 'pending', verify: null, real: false })
+}
+
+function findProof(eventId) {
+  for (const t of db.trades) for (const p of t.proofs) if (p.receipt.event.eventId === eventId) return p
+}
+
 function makeTrade(a) {
   const now = new Date()
   const ymd = fmtDate(now).replace(/\./g, '')
+  if (!db.nonce) db.nonce = randomHex().slice(0, 8)
+  const id = `TX-${ymd}-${String(db.trades.length + 1).padStart(3, '0')}`
   const t: any = {
-    id: `TX-${ymd}-${String(db.trades.length + 1).padStart(3, '0')}`,
+    id,
+    receivableId: `piso-${id}-${db.nonce}`,
     auctionId: a.id,
     title: `${a.fish} ${a.id}`,
     boxes: a.boxes,
@@ -181,11 +226,8 @@ function makeTrade(a) {
     deposits: [],
     proofs: [],
   }
-  const p = proof(t.id, 'AWARD_CONFIRMED', 1, t.wonAt, t.amount, t.amount, randomSig(), 528500000 + Math.floor(Math.random() * 100000), randomHex())
-  p.status = 'pending'
-  p.verify = null
-  t.proofs.push(p)
   db.trades.unshift(t)
+  addProof(t, 'AWARD_CONFIRMED', t.wonAt, t.amount, t.amount)
   return t
 }
 
@@ -225,11 +267,7 @@ function tick() {
       if (d.status === 'reported' && now - d.reportedAt >= 5000) {
         d.status = 'confirmed'
         d.confirmedAt = now
-        const at = new Date(now).toISOString()
-        const p = proof(t.id, 'REPAYMENT_CONFIRMED', t.proofs.length + 1, at, d.amount, unpaid(t), randomSig(), 528500000 + Math.floor(Math.random() * 100000), randomHex())
-        p.status = 'pending'
-        p.verify = null
-        t.proofs.push(p)
+        addProof(t, 'REPAYMENT_CONFIRMED', new Date(now).toISOString(), d.amount, unpaid(t))
       }
     }
   }
@@ -237,7 +275,7 @@ function tick() {
   // 데모용: Solana 기록은 6초 뒤 최종확정
   for (const t of db.trades) {
     for (const p of t.proofs) {
-      if (p.status === 'pending' && now - new Date(p.receipt.event.confirmedAt).getTime() >= 6000) {
+      if (p.status === 'pending' && !p.real && now - new Date(p.receipt.event.confirmedAt).getTime() >= 6000) {
         p.status = 'finalized'
         p.verify = 'ok'
       }
@@ -343,10 +381,22 @@ export const mock = {
     tick()
     return delay(db.trades.find((t) => t.id === id), 100)
   },
-  proofs(id) {
+  async proofs(id) {
     tick()
     const t = db.trades.find((x) => x.id === id)
-    return delay({ cluster: 'devnet', receivableId: t.proofs[0]?.receipt.event.receivableId, proofs: t.proofs }, 300)
+    if (t.proofs.some((p) => p.real && p.verify !== 'ok')) {
+      await fetch(`/api/proofs?receivableId=${encodeURIComponent(t.receivableId)}`)
+        .then((res) => res.json())
+        .then((data) => {
+          for (const x of data.proofs || []) {
+            const p = findProof(x.receipt.event.eventId)
+            if (p) Object.assign(p, x)
+          }
+          save()
+        })
+        .catch(() => {})
+    }
+    return delay({ cluster: 'devnet', receivableId: t.receivableId || t.proofs[0]?.receipt.event.receivableId, proofs: t.proofs }, 300)
   },
   reportDeposit(id, form) {
     const t = db.trades.find((x) => x.id === id)

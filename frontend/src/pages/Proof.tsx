@@ -65,11 +65,11 @@ export default function Proof() {
         <div className="label-lg">온체인 메모</div>
         <div className="row"><span className="label">이벤트</span><span>{eventLabel(e)}</span></div>
         <div className="row"><span className="label">거래 내 순번</span><span>{e.sequence}</span></div>
-        <div className="row"><span className="label">증빙해시</span><span className="mono">{short(hash)}</span></div>
+        <div className="row"><span className="label">증빙해시</span><span className="mono">{hash ? short(hash) : '-'}</span></div>
       </div>
 
       <div className="card">
-        <div className="row"><span className="label">트랜잭션 ID</span><span className="mono">{short(p.receipt.transactionId)}</span></div>
+        <div className="row"><span className="label">트랜잭션 ID</span><span className="mono">{p.receipt.transactionId ? short(p.receipt.transactionId) : '-'}</span></div>
       </div>
 
       {data.proofs.length > 1 && (
