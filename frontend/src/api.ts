@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { mock } from './mock'
+import { mock, resetMock } from './mock'
 
 const useMock = import.meta.env.VITE_USE_MOCK !== 'false'
 
@@ -17,6 +17,8 @@ export const sendCode = (phone) => (useMock ? mock.sendCode() : post('/auth/code
 export const verifyCode = (phone, code) => (useMock ? mock.verifyCode(code) : post('/auth/code/verify', { phone, code }))
 export const applyQualification = (form) => (useMock ? mock.apply(form) : post('/me/qualification', form))
 export const logout = () => (useMock ? mock.logout() : post('/auth/logout'))
+// 시연용. 폰 홈 화면 앱은 주소창이 없어서 ?reset을 못 붙임
+export const resetDemo = () => resetMock()
 export const getMe = () => (useMock ? mock.me() : get('/me'))
 export const getCredit = () => (useMock ? mock.credit() : get('/me/credit'))
 

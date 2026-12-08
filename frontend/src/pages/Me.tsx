@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getMe, logout } from '../api'
+import { getMe, logout, resetDemo } from '../api'
 import TopBar from '../components/TopBar'
 import { Button } from '../components/ui'
 
@@ -25,6 +25,7 @@ export default function Me() {
         </div>
       )}
       <Button secondary onClick={() => logout().then(() => navigate('/login', { replace: true }))}>로그아웃</Button>
+      <Button secondary onClick={() => { resetDemo(); navigate('/login', { replace: true }) }}>시연 데이터 초기화</Button>
     </div>
   )
 }
