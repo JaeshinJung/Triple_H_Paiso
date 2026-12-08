@@ -51,11 +51,11 @@ export default function Bid() {
 
   if (!auction || !credit) return <div className="page"><TopBar back /></div>
 
-  const left = auction.endsAt ? Math.max(0, Math.ceil((auction.endsAt - now) / 1000)) : 30
+  const live = auction.status === 'live'
+  const left = !live ? 0 : auction.endsAt ? Math.max(0, Math.ceil((auction.endsAt - now) / 1000)) : 30
   const myTop = auction.bids.find((b) => b.mine && b.top)
   const need = auction.nextPrice - (myTop ? myTop.amount : 0)
   const noLimit = need > credit.available
-  const live = auction.status === 'live'
   // 같은 금액은 같은 순위(동률이면 둘 다 최고가)
   const amounts = [...new Set(auction.bids.map((b) => b.amount))].sort((a: any, b: any) => b - a)
 
@@ -85,13 +85,13 @@ export default function Bid() {
         <div className="price">{won(auction.price)}</div>
       </div>
 
-      <div className={'card timer' + (left === 0 || !live ? ' done' : '')}>
+      <div className="card timer">
         <div className="count">
           <span className="stopwatch"><img src="/img/stopwatch.png" alt="" /></span>
           00:{String(left).padStart(2, '0')}
         </div>
         <div className="meta">
-          {auction.endsAt ? '최고가 갱신 없이 30초가 지나면 경매가 종료돼요.' : '새 입찰이 들어오면 30초 카운트다운이 시작돼요.'}
+          {!live ? '경매가 종료되었습니다.' : auction.endsAt ? '최고가 갱신 없이 30초가 지나면 경매가 종료돼요.' : '새 입찰이 들어오면 30초 카운트다운이 시작돼요.'}
         </div>
       </div>
 
@@ -115,9 +115,13 @@ export default function Bid() {
       <div className="actions sticky fade">
         {error && <p className="err center">{error}</p>}
         {live && !noLimit && <p className="hint">손들면 {won(auction.nextPrice)}에 입찰돼요.</p>}
-        <Button disabled={!live || noLimit || sending} onClick={handleBid}>
-          {noLimit ? '신용한도 초과로 입찰 신청이 불가능해요' : '입찰 손들기'}
-        </Button>
+        {!live && !auction.iWon ? (
+          <Button onClick={() => navigate('/auctions')}>다른 경매 보러가기</Button>
+        ) : (
+          <Button disabled={!live || noLimit || sending} onClick={handleBid}>
+            {noLimit ? '신용한도 초과로 입찰 신청이 불가능해요' : '입찰 손들기'}
+          </Button>
+        )}
       </div>
 
       {askLeave && (
@@ -140,19 +144,11 @@ export default function Bid() {
       )}
 
       {auction.status === 'waiting' && auction.iWon && (
-        <Popup fish title="최고 입찰가를 제안하셨습니다.">
+        <Popup fish title="최고 입찰가를 제안하셨어요.">
           <p>경매사가 낙찰 결과를 최종 확정하는 동안<br />조금만 기다려주세요.</p>
         </Popup>
       )}
 
-      {!live && !auction.iWon && (
-        <Popup title="경매가 끝났어요.">
-          <p>이번 경매는 다른 분이 최고가로 입찰했어요.</p>
-          <div className="popup-buttons">
-            <Button onClick={() => navigate('/auctions')}>다른 경매 보러가기</Button>
-          </div>
-        </Popup>
-      )}
     </div>
   )
 }

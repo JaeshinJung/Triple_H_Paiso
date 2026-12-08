@@ -185,8 +185,6 @@ hr { border: 0; border-top: 1px solid #e2e2e2; margin: 20px 0; }
 .timer .count { display: flex; justify-content: center; align-items: center; gap: 10px; color: #ff383c; font-size: 18px; line-height: 26px; font-weight: 400; }
 .stopwatch { width: 27.2px; height: 32.64px; position: relative; overflow: hidden; margin: -0.3px 2.4px; }
 .stopwatch img { position: absolute; width: 440%; height: 244.44%; left: -170%; top: -72.22%; max-width: none; }
-.timer.done .stopwatch { filter: grayscale(1); opacity: 0.6; }
-.timer.done .count { color: #959595; }
 .timer .meta { font-size: 14px; line-height: 26px; color: #a0a0a0; margin-top: 8px; }
 .bids-title { text-align: center; font-size: 18px; line-height: 26px; font-weight: 700; margin: 32px 0 24px; }
 .bids { width: 283px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 8px; }
