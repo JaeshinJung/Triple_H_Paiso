@@ -1,0 +1,11 @@
+node_modules/
+.devnet/
+.env
+.env.*
+*.pem
+*.key
+*keypair.json
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+demo-proofs*.json

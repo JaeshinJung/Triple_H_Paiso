@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>거래 증빙 API 가이드 · FishCredit</title>
+<style>
+  :root { color-scheme: light; --ink:#162e26; --green:#205941; --muted:#4c6256; --line:#dbe6de; --paper:#f2f5f1; --mono:ui-monospace,Menlo,Consolas,monospace; font-family:Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; }
+  * { box-sizing:border-box; } html { scroll-behavior:smooth; } body { margin:0; background:var(--paper); color:var(--ink); line-height:1.6; }
+  h1,h2,h3,p,pre { margin:0; } a { color:var(--green); text-underline-offset:.2em; } .wrap { width:min(1040px,calc(100% - 44px)); margin:auto; }
+  header { display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; justify-content:space-between; min-height:68px; }
+  header strong { font-size:21px; letter-spacing:-.04em; } nav { display:flex; gap:18px; flex-wrap:wrap; font-size:14px; }
+  nav a { text-decoration:none; font-weight:700; }
+  .hero { display:grid; grid-template-columns:1.16fr .84fr; align-items:center; gap:26px; padding:clamp(25px,5vw,49px); border-radius:22px; color:#ecf7ef; background:radial-gradient(at 90% 15%,#315e47,#142f25 61%); }
+  .network { display:inline-block; padding:2px 8px; border:1px solid #668c73; border-radius:99px; color:#c1ebcc; font-size:12px; font-weight:700; }
+  h1 { margin:10px 0 8px; font-size:clamp(32px,5vw,56px); letter-spacing:-.063em; line-height:1.1; word-break:keep-all; }
+  .hero p { color:#c8dbcd; word-break:keep-all; }
+  .flow { margin:0; padding:15px 15px 15px 35px; border:1px solid #52775f; border-radius:12px; background:#163427; }
+  .flow li+li { margin-top:6px; }
+  section:not(.hero) { margin:36px 0; scroll-margin-top:18px; }
+  h2 { font-size:28px; line-height:1.2; letter-spacing:-.04em; margin-bottom:12px; }
+  h3 { font-size:16px; letter-spacing:-.02em; }
+  .cards,.samples { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  article { min-width:0; padding:15px 17px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+  article p { margin-top:5px; color:var(--muted); font-size:14px; }
+  code { font-family:var(--mono); font-size:.88em; overflow-wrap:anywhere; }
+  .route { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; font-weight:700; }
+  .method { padding:2px 5px; border-radius:4px; background:#e3f0e8; color:#245a41; font:700 12px var(--mono); }
+  .get { background:#e7eef5; color:#34536a; }
+  .detail { margin:0 0 10px; color:var(--muted); }
+  .snippet { min-width:0; padding:13px 15px; border:1px solid #264a3a; border-radius:12px; background:#142e24; color:#def0e2; }
+  .snippet h3 { margin-bottom:8px; color:#f3fcf4; }
+  pre { font-size:13px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+  pre code { font-size:inherit; }
+  .note { padding:13px 15px; border-left:3px solid #3b7954; border-radius:5px; background:#e8f1e9; color:#284737; }
+  .codes { display:grid; grid-template-columns:max-content 1fr; gap:8px 16px; margin:12px 0 0; }
+  .codes dt { font-weight:800; } .codes dd { margin:0; color:var(--muted); }
+  .online-panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:clamp(16px,3vw,26px); }
+  .online-header { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px 24px; }
+  .online-header .detail { margin-bottom:0; }
+  .online-button { font:inherit; font-weight:750; color:#fff; background:#205941; border:0; border-radius:8px; padding:10px 17px; cursor:pointer; }
+  .online-button:disabled { opacity:.58; cursor:wait; }
+  .case-list { list-style:none; margin:16px 0 0; padding:0; border-top:1px solid var(--line); }
+  .case-list li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 16px; padding:10px 2px; border-bottom:1px solid var(--line); }
+  .case-result { color:var(--muted); font-size:14px; }
+  .case-result[data-state="pass"] { color:#205941; }
+  .case-result[data-state="fail"], .online-status[data-state="fail"] { color:#a42020; }
+  .online-status { margin-top:12px; font-weight:700; }
+  .online-status:empty { display:none; }
+  footer { padding:0 0 30px; font-size:14px; }
+  @media (max-width:690px) { .wrap { width:calc(100% - 30px); } .hero,.cards,.samples { grid-template-columns:1fr; } .hero { gap:16px; } nav { gap:12px; } }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style>
+<script src="/demo/check.js" defer></script>
+</head>
+<body>
+<header class="wrap">
+  <strong>FishCredit</strong>
+  <nav aria-label="가이드 목차"><a href="#online-test">온라인 테스트</a><a href="#demo">실제 증빙</a><a href="#screen">화면 연동</a><a href="#routes">엔드포인트</a></nav>
+</header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <div><span class="network">Solana Devnet</span><h1 id="title">거래 증빙 API</h1><p>확정된 낙찰과 상환을 기록하고, 거래 원본과 Solana의 증빙 해시를 확인합니다.</p></div>
+    <ol class="flow"><li>업무 DB에 낙찰·상환 확정</li><li>API에 이벤트 전송</li><li>Devnet 최종 확정 조회</li></ol>
+  </section>
+
+  <section id="online-test" class="online-panel" aria-labelledby="online-title">
+    <div class="online-header">
+      <div><h2 id="online-title">온라인 증빙 검증</h2><p class="detail">샘플 증빙을 Solana Devnet 기록과 대조합니다.</p></div>
+      <button type="button" class="online-button" id="run-demo-check" disabled>검증 실행</button>
+    </div>
+    <ul class="case-list">
+      <li><span>낙찰 증빙</span><strong class="case-result" id="award-result">대기</strong></li>
+      <li><span>부분상환 증빙</span><strong class="case-result" id="repayment-result">대기</strong></li>
+      <li><span>상환액 변경 · 3,000,000원 → 3,000,001원</span><strong class="case-result" id="modified-result">대기</strong></li>
+    </ul>
+    <p class="online-status" id="demo-check-status" role="status"></p>
+    <noscript><p class="online-status">온라인 검증을 실행하려면 브라우저에서 JavaScript를 켜주세요.</p></noscript>
+  </section>
+
+  <section id="demo">
+    <h2>실제 Devnet 증빙</h2>
+    <p class="detail">시드니에 배포한 API가 샘플 거래의 낙찰과 부분상환을 기록했습니다. Solana Explorer의 Memo에서 이벤트 이름, 순번, 해시를 확인할 수 있습니다.</p>
+    <div class="cards">
+      <article>
+        <h3>낙찰 확정 · 3,500,000원</h3>
+        <p>순번 1 · 낙찰 후 잔액 3,500,000원</p>
+        <p><a href="https://explorer.solana.com/tx/3M23QMaMTjNvsaMwdV3kxiSBiqvPLmCP3a44Ni2jXL14MEbLDEgNyWuJi3UpjmsKLJRgKtWyendSeRgQ1g4VYXaQ?cluster=devnet">Explorer에서 낙찰 보기</a></p>
+      </article>
+      <article>
+        <h3>부분상환 확정 · 3,000,000원</h3>
+        <p>순번 2 · 상환 후 잔액 500,000원</p>
+        <p><a href="https://explorer.solana.com/tx/28wxmkofnYjJc3UiXLkEVihoE2ZLTv5GPoPJeT8R3GXLNsLAzgcSqBPBg39EV3Vxt51NrSs1u8A2BFkFoTGFtzBD?cluster=devnet">Explorer에서 부분상환 보기</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="screen">
+    <h2>거래증빙 화면 연동</h2>
+    <p class="detail">앱의 ‘거래 증빙 확인하기’를 누르면 업무 백엔드가 해당 거래의 <code>receivableId</code>로 확정 증빙을 조회합니다. 응답은 거래 내 순번 오름차순입니다. 거래 전체에서 진입하는 데모 화면은 마지막 확정 증빙을 보여주고, 상환 건을 직접 선택했다면 해당 <code>eventId</code>를 사용합니다.</p>
+    <dl class="codes">
+      <dt>Solana 최종확정</dt><dd><code>GET /v1/events/{eventId}</code>의 <code>status === "finalized"</code> 또는 확정 증빙 목록에서 해당 이벤트가 확인된 경우 표시합니다.</dd>
+      <dt>증빙 원본 일치</dt><dd><code>POST /v1/proofs/verify</code>가 <code>200</code>과 <code>verified: true</code>를 반환하면 표시합니다. 업무 DB 원본까지 대조하려면 그 이벤트의 저장된 원본과 <code>salt</code>에 <code>transactionId</code>를 붙여 검증합니다.</dd>
+      <dt>이벤트</dt><dd><code>receipt.event.type</code>과 <code>balanceAfterKrw</code>를 사용합니다. 낙찰은 ‘낙찰 확정’, 상환은 잔액이 <code>"0"</code>이면 ‘완납 확정’, 잔액이 남으면 ‘부분상환 확정’입니다.</dd>
+      <dt>거래 내 순번</dt><dd><code>receipt.event.sequence</code></dd>
+      <dt>증빙 해시</dt><dd><code>memo</code>의 끝에 있는 64자리 해시입니다. 현재 형식은 <code>sha256=</code>, 초기 샘플 형식은 <code>fishcredit:v1:</code> 뒤에 있습니다.</dd>
+      <dt>트랜잭션 ID</dt><dd><code>receipt.transactionId</code>입니다. 화면에서 줄여도 Explorer 링크에 전체 값을 사용합니다.</dd>
+      <dt>Explorer 링크</dt><dd><code>https://explorer.solana.com/tx/{transactionId}?cluster=devnet</code></dd>
+    </dl>
+    <p class="detail">이벤트 상태가 <code>pending</code>이면 ‘Solana 기록 중’을 표시합니다. 검증이 <code>404</code>면 ‘최종 확정 기록 미확인’, <code>422</code>면 ‘증빙 검증 실패’, <code>503</code>이면 ‘검증 일시 지연’으로 표시합니다. 확정 목록에 증빙이 없으면 기존 거래 정보와 이벤트 상태를 조회합니다.</p>
+    <p class="note">입금 제출, 첨부, 정산팀 확인, 만기, 상환 내역과 잔액·진척률 계산은 업무 백엔드가 처리합니다. 경매사가 낙찰을 확정하거나 정산팀이 입금을 확인해 업무 DB에 반영한 뒤 이벤트를 전송합니다. 상환액과 차감 후 잔액을 업무 DB에서 대조하고, 앱에는 위 화면 필드를 전달합니다. API 토큰과 증빙 원본의 <code>salt</code>는 백엔드에 보관합니다.</p>
+  </section>
+
+  <section id="routes">
+    <h2>엔드포인트</h2>
+    <div class="cards">
+      <article><div class="route"><span class="method">POST</span><code>/v1/events</code></div><p>이벤트를 저장하고 상태 조회 경로를 <code>Location</code> 헤더로 반환합니다.</p></article>
+      <article><div class="route"><span class="method get">GET</span><code>/v1/events/{eventId}</code></div><p><code>pending</code> 또는 <code>finalized</code>와 <code>transactionId</code>를 조회합니다.</p></article>
+      <article><div class="route"><span class="method get">GET</span><code>/v1/receivables/{receivableId}/proofs</code></div><p><code>{ cluster, issuer, receivableId, proofs }</code>를 반환합니다. <code>proofs</code>의 각 항목은 <code>{ receipt, slot, memo }</code>이고, 확정 증빙이 없으면 빈 배열을 반환합니다.</p></article>
+      <article><div class="route"><span class="method">POST</span><code>/v1/proofs/verify</code></div><p><code>receipt</code> 한 건을 받아 발행자 서명과 해시를 Devnet에서 검증합니다.</p></article>
+    </div>
+  </section>
+
+  <section id="request">
+    <h2>백엔드 요청 예시</h2>
+    <p class="detail">배포한 서버의 HTTPS 주소를 <code>FISHCREDIT_BASE_URL</code>에 넣습니다. 백엔드 환경 변수에 API 토큰을 저장하고 모든 <code>/v1/</code> 요청에 <code>Authorization: Bearer &lt;token&gt;</code>을 보냅니다. 금액은 쉼표 없는 원 단위 정수 문자열이고, <code>confirmedAt</code>은 밀리초를 포함한 UTC 시각입니다. 순번은 업무 백엔드가 같은 거래에서 1부터 증가시킵니다.</p>
+    <div class="samples">
+      <div class="snippet"><h3>낙찰 이벤트 본문</h3><pre><code>{
+  "schemaVersion": 1,
+  "event": {
+    "eventId": "award-001",
+    "receivableId": "receivable-001",
+    "type": "AWARD_CONFIRMED",
+    "sequence": 1,
+    "confirmedAt": "2026-12-02T01:00:00.000Z",
+    "amountKrw": "3500000",
+    "balanceAfterKrw": "3500000"
+  },
+  "salt": "&lt;32바이트 난수의 64자리 소문자 hex&gt;"
+}</code></pre></div>
+      <div class="snippet"><h3>접수와 상태 조회</h3><pre><code>curl -fsS "$FISHCREDIT_BASE_URL/v1/events" \
+  -H "Authorization: Bearer $FISHCREDIT_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data-binary @event.json
+
+curl -fsS \
+  "$FISHCREDIT_BASE_URL/v1/events/award-001" \
+  -H "Authorization: Bearer $FISHCREDIT_API_TOKEN"</code></pre></div>
+    </div>
+    <dl class="codes">
+      <dt><code>202</code></dt><dd>접수 완료. <code>Location</code> 경로에서 최종 확정을 조회합니다.</dd>
+      <dt><code>200</code></dt><dd>이미 확정된 동일 이벤트 또는 조회·검증 성공입니다.</dd>
+      <dt><code>409</code></dt><dd>기존 이벤트 ID에 다른 내용이 왔거나 거래 내 순번이 중복됐습니다.</dd>
+    </dl>
+  </section>
+
+  <section id="verify">
+    <h2>백엔드 검증 테스트</h2>
+    <p class="note">부분상환·완납은 <code>REPAYMENT_CONFIRMED</code>를 쓰고, 같은 거래 ID에 새 이벤트 ID와 다음 순번을 붙입니다. 위 예시에서 300만 원을 상환했다면 <code>amountKrw</code>는 <code>"3000000"</code>, <code>balanceAfterKrw</code>는 <code>"500000"</code>, <code>sequence</code>는 <code>2</code>입니다. DB 커밋 후 전송하고, 재시도할 때는 <code>eventId</code>와 본문·<code>salt</code>를 그대로 보냅니다.</p>
+    <p class="detail">증빙 조회에서 받은 <code>receipt</code>를 검증 API의 JSON 본문으로 보냅니다. Devnet에서 확인된 거래는 <code>verified: true</code>와 Memo를 반환합니다. 해시·서명 불일치는 <code>422</code>, Devnet 조회 장애는 <code>503</code>입니다.</p>
+    <div class="snippet"><h3>기존 샘플 두 건 조회, 검증, 금액 변경 테스트</h3><pre><code>export FISHCREDIT_BASE_URL=https://13.54.45.94
+
+curl -fsS "$FISHCREDIT_BASE_URL/v1/receivables/sydney-smoke-262bbff9ab06875c/proofs" \
+  -H "Authorization: Bearer $FISHCREDIT_API_TOKEN" -o proofs.json
+
+for n in 0 1; do
+  jq -ce ".proofs[$n].receipt // error(\"증빙 없음\")" proofs.json | \
+    curl -fsS "$FISHCREDIT_BASE_URL/v1/proofs/verify" \
+      -H "Authorization: Bearer $FISHCREDIT_API_TOKEN" \
+      -H "Content-Type: application/json" --data-binary @- | jq -e '.verified == true'
+done
+
+jq -ce '.proofs[1].receipt | .event.amountKrw = "3000001"' proofs.json | \
+curl -sS -w '\nHTTP %{http_code}\n' "$FISHCREDIT_BASE_URL/v1/proofs/verify" \
+  -H "Authorization: Bearer $FISHCREDIT_API_TOKEN" \
+  -H "Content-Type: application/json" --data-binary @-</code></pre></div>
+    <p class="detail">백엔드 토큰과 <code>jq</code>를 설정한 뒤 실행합니다. 기대 결과는 <code>true</code> 두 번, 금액을 바꾼 요청은 <code>HTTP 422</code>와 <code>proof_mismatch</code>입니다.</p>
+  </section>
+</main>
+<footer class="wrap">서버 상태는 <a href="https://13.54.45.94/healthz"><code>GET /healthz</code></a>에서 확인합니다.</footer>
+</body>
+</html>
